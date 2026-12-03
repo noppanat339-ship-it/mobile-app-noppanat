@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบจัดการห้องสมุด (Library Management SaaS)</title>
+  
+  <!-- Thai Modern Typography: Prompt & IBM Plex Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Lucide Icons Library (Local) -->
+  <script src="js/lucide.min.js"></script>
+</head>
+<body>
+
+  <!-- Main App Shell -->
+  <div class="app-layout">
+
+    <!-- Mobile Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+    <!-- =====================================================================
+         1. SIDEBAR (Navy Blue Gradient #101D40 -> #173B75 -> #1E40AF)
+         ===================================================================== -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <!-- Sidebar Brand Header -->
+      <div class="sidebar-brand-box">
+        <a href="#search" class="brand-wrapper" id="brand-link-home">
+          <div class="brand-icon-box">
+            <i data-lucide="book-open"></i>
+          </div>
+          <div class="brand-text-col">
+            <span class="brand-heading">ห้องสมุดขนาดเล็ก</span>
+            <span class="brand-caption">Small Library SaaS</span>
+          </div>
+        </a>
+        <button type="button" class="btn-sidebar-close" id="btn-close-sidebar" aria-label="ปิดเมนู">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Menu (Clean Thai Names Only - Strictly NO FR-xx Codes) -->
+      <nav class="sidebar-nav-list">
+        <span class="nav-section-title">บริการห้องสมุด</span>
+
+        <!-- 1. ค้นหาหนังสือ / หน้าแรก (Default Home for users) -->
+        <a class="nav-item-link active" data-view="search" id="nav-link-search">
+          <i data-lucide="home"></i>
+          <span>หน้าแรก / ค้นหาหนังสือ</span>
+        </a>
+
+        <!-- 2. ตรวจสอบสถานะหนังสือ -->
+        <a class="nav-item-link" data-view="status" id="nav-link-status">
+          <i data-lucide="book-check"></i>
+          <span>สถานะหนังสือ</span>
+        </a>
+
+        <!-- 3. ภาพรวมระบบ (Dashboard) -->
+        <a class="nav-item-link" data-view="dashboard" id="nav-link-dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>ภาพรวมระบบ (Dashboard)</span>
+        </a>
+
+        <span class="nav-section-title" id="nav-admin-section-label">การจัดการเจ้าหน้าที่</span>
+
+        <!-- 4. จัดการหนังสือ -->
+        <a class="nav-item-link" data-view="books" id="nav-link-books">
+          <i data-lucide="book-open"></i>
+          <span>จัดการข้อมูลหนังสือ</span>
+          <span class="nav-count-badge" id="badge-total-books-count">2</span>
+        </a>
+
+        <!-- 5. บันทึกการยืม -->
+        <a class="nav-item-link" data-view="borrow" id="nav-link-borrow">
+          <i data-lucide="book-plus"></i>
+          <span>บันทึกการยืมหนังสือ</span>
+        </a>
+
+        <!-- 6. บันทึกการคืน -->
+        <a class="nav-item-link" data-view="return" id="nav-link-return">
+          <i data-lucide="rotate-ccw"></i>
+          <span>บันทึกการคืนหนังสือ</span>
+          <span class="nav-count-badge badge-danger" id="badge-overdue-loans-count">1</span>
+        </a>
+
+        <!-- 7. ประวัติการยืม-คืน -->
+        <a class="nav-item-link" data-view="history" id="nav-link-history">
+          <i data-lucide="history"></i>
+          <span>ประวัติการยืม-คืน</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar User Footer -->
+      <div class="sidebar-user-footer">
+        <div class="user-profile-badge">
+          <div class="user-avatar-initial" id="sidebar-user-avatar">A</div>
+          <div class="user-meta-details">
+            <div class="user-title-text" id="sidebar-user-name">ผู้ดูแลระบบ (Admin)</div>
+            <div class="user-sub-label" id="sidebar-user-role">สิทธิ์การจัดการเต็มรูปแบบ</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         2. CONTENT WRAPPER & TOPBAR (Matches Wireframe Screens 100%)
+         ===================================================================== -->
+    <div class="app-content-wrapper">
+
+      <!-- Dynamic Topbar Header -->
+      <header class="app-topbar" id="app-topbar">
+        <div class="topbar-left">
+          <!-- Back Button for Sub-pages on Mobile -->
+          <button type="button" class="btn-topbar-back" id="btn-mobile-back" aria-label="ย้อนกลับ" style="display: none;">
+            <i data-lucide="chevron-left"></i>
+          </button>
+
+          <!-- Hamburger Button for Home on Mobile -->
+          <button type="button" class="btn-hamburger-toggle" id="btn-toggle-sidebar" aria-label="เปิดเมนูนำทาง">
+            <i data-lucide="menu"></i>
+          </button>
+          
+          <!-- Brand Badge on Home (Screen 3) -->
+          <div class="mobile-header-brand" id="mobile-header-brand" style="display: none;">
+            <div class="mobile-brand-icon">
+              <i data-lucide="book-open"></i>
+            </div>
+            <div class="mobile-brand-text">
+              <span class="mobile-brand-title">ห้องสมุดขนาดเล็ก</span>
+              <span class="mobile-brand-sub">Small Library</span>
+            </div>
+          </div>
+
+          <!-- Page Title Group (Desktop & Sub-pages) -->
+          <div class="page-title-group" id="page-title-group">
+            <h1 class="page-main-heading" id="topbar-main-heading">หน้าแรก / ค้นหาหนังสือ</h1>
+            <span class="page-sub-caption" id="topbar-sub-caption">สืบค้นข้อมูลหนังสือและตรวจสอบจำนวนที่พร้อมให้ยืม</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Filter Button (Screen 7 - History only) -->
+          <button type="button" class="btn-topbar-icon" id="btn-topbar-history-filter" aria-label="ตัวกรองประวัติ" title="ตัวกรองประวัติ" style="display: none;">
+            <i data-lucide="sliders-horizontal"></i>
+          </button>
+
+          <!-- Notification Bell Icon -->
+          <button type="button" class="btn-topbar-icon" id="btn-open-notifications" aria-label="การแจ้งเตือน" title="การแจ้งเตือนระบบ">
+            <i data-lucide="bell"></i>
+            <span class="unread-dot"></span>
+          </button>
+
+          <!-- User Profile & Quick Settings Trigger Pill -->
+          <button type="button" class="btn-profile-pill" id="btn-open-profile-drawer" aria-label="โปรไฟล์และตั้งค่า">
+            <div class="profile-avatar-thumb" id="topbar-avatar-thumb">A</div>
+            <span class="profile-role-name" id="topbar-role-text">ผู้ดูแลระบบ</span>
+            <i data-lucide="chevron-down" class="profile-chevron-icon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Views Container -->
+      <main class="app-main-content">
+
+        <!-- ===================================================================
+             SCREEN 3: ค้นหาหนังสือ / หน้าแรก (HOME & SEARCH - WIREFRAME SCREEN 3)
+             =================================================================== -->
+        <section id="view-search" class="screen-view active">
+          
+          <!-- Floating Search Bar (Exact Wireframe Screen 3) -->
+          <div class="mobile-search-bar-wrap">
+            <div class="search-input-field floating-search-box">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="catalog-search-input" placeholder="ค้นหาชื่อหนังสือ, ผู้แต่ง, หมวดหมู่..." autocomplete="off">
+              <button type="button" id="btn-clear-search" class="btn-clear-input" style="display: none;" aria-label="ล้างคำค้นหา">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Filter Chips -->
+          <div class="category-chips-scroll" id="catalog-category-chips">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Section Heading -->
+          <div class="content-section-header">
+            <h2 class="section-heading-text" id="catalog-section-title">รายการหนังสือทั้งหมด</h2>
+            <span class="section-count-badge" id="catalog-count-label">พบ 2 เล่ม</span>
+          </div>
+
+          <!-- Book Cards List (Exact Wireframe Screen 3 Layout) -->
+          <div class="catalog-cards-flow" id="catalog-cards-container">
+            <!-- Populated dynamically: Book Squircle Icon + Title + Author + Status Badge -->
+          </div>
+
+        </section>
+
+
+        <!-- ===================================================================
+             SCREEN 2: จัดการข้อมูลหนังสือ (MANAGE BOOKS - WIREFRAME SCREEN 2)
+             =================================================================== -->
+        <section id="view-books" class="screen-view">
+          
+          <!-- Desktop Toolbar -->
+          <div class="action-toolbar-box desktop-only-flex">
+            <div class="toolbar-left-flex">
+              <div class="search-input-field">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="books-search-input" placeholder="ค้นหาชื่อหนังสือ รหัส หรือผู้แต่ง...">
+              </div>
+              <select id="books-category-select" class="select-filter-menu"></select>
+              <select id="books-status-select" class="select-filter-menu">
+                <option value="all">สถานะทั้งหมด</option>
+                <option value="available">เฉพาะพร้อมให้ยืม</option>
+                <option value="empty">เฉพาะถูกยืมหมด</option>
+              </select>
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary" id="btn-open-add-book">
+                <i data-lucide="plus"></i>
+                เพิ่มหนังสือใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Books List (Exact Wireframe Screen 2 Layout) -->
+          <div class="mobile-manage-cards-list" id="books-mobile-cards-container">
+            <!-- Populated dynamically via JS with Edit/Delete round action buttons -->
+          </div>
+
+          <!-- Desktop Data Table -->
+          <div class="data-table-card desktop-only-block">
+            <table class="library-data-table">
+              <thead>
+                <tr>
+                  <th>รหัส</th>
+                  <th>ชื่อหนังสือ / ข้อมูลพิมพ์</th>
+                  <th>ผู้แต่ง</th>
+                  <th>หมวดหมู่</th>
+                  <th style="text-align: center;">สต็อก (ทั้งหมด / ยืม / พร้อม)</th>
+                  <th>สถานะ</th>
+                  <th style="text-align: center;">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="books-table-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+
+        <!-- ===================================================================
+             SCREEN 4: สถานะหนังสือ (BOOK STATUS - WIREFRAME SCREEN 4)
+             =================================================================== -->
+        <section id="view-status" class="screen-view">
+          
+          <!-- 3 Vertical Stat Cards (Exact Wireframe Screen 4) -->
+          <div class="status-summary-cards-stack">
+            <!-- 1. ทั้งหมด -->
+            <div class="status-stat-card card-purple-blue">
+              <div class="stat-squircle-icon icon-purple">
+                <i data-lucide="book-open"></i>
+              </div>
+              <div class="stat-info-col">
+                <span class="stat-number-val" id="status-total-val">7 เล่ม</span>
+                <span class="stat-caption-label">หนังสือทั้งหมด</span>
+              </div>
+            </div>
+
+            <!-- 2. พร้อมให้ยืม -->
+            <div class="status-stat-card card-soft-green">
+              <div class="stat-squircle-icon icon-green">
+                <i data-lucide="check-circle-2"></i>
+              </div>
+              <div class="stat-info-col">
+                <span class="stat-number-val" id="status-ready-val">3 เล่ม</span>
+                <span class="stat-caption-label">พร้อมให้ยืม</span>
+              </div>
+            </div>
+
+            <!-- 3. ถูกยืม -->
+            <div class="status-stat-card card-soft-red">
+              <div class="stat-squircle-icon icon-red">
+                <i data-lucide="x-circle"></i>
+              </div>
+              <div class="stat-info-col">
+                <span class="stat-number-val" id="status-borrow-val">4 เล่ม</span>
+                <span class="stat-caption-label">ถูกยืม</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ratio Progress Widget (Exact Wireframe Screen 4) -->
+          <div class="dashboard-panel-box status-ratio-box">
+            <div class="panel-header-title">
+              <h2 class="panel-main-text" style="font-size: 15px;">สัดส่วนหนังสือ</h2>
+              <span id="status-ratio-copies-text" style="font-weight: 700; color: var(--color-text-secondary); font-size: 13.5px;">7 เล่ม</span>
+            </div>
+            
+            <div class="ratio-progress-track">
+              <div class="ratio-fill-green" id="status-progress-ready" style="width: 43%;" title="พร้อมให้ยืม (43%)"></div>
+              <div class="ratio-fill-orange" id="status-progress-borrow" style="width: 57%;" title="ถูกยืม (57%)"></div>
+            </div>
+
+            <div class="ratio-legend-row">
+              <div class="legend-dot-item">
+                <span class="legend-dot dot-green"></span>
+                <span>พร้อมให้ยืม</span>
+              </div>
+              <div class="legend-dot-item">
+                <span class="legend-dot dot-orange"></span>
+                <span>ถูกยืม</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Book Inventory Breakdown Table -->
+          <div class="dashboard-panel-box desktop-only-block" style="padding: 0; overflow: hidden; margin-top: 20px;">
+            <div class="data-table-card" style="border: none;">
+              <table class="library-data-table">
+                <thead>
+                  <tr>
+                    <th>รหัส</th>
+                    <th>ชื่อหนังสือ</th>
+                    <th>ผู้แต่ง</th>
+                    <th>หมวดหมู่</th>
+                    <th>ที่ตั้ง</th>
+                    <th style="text-align: center;">สต็อก (ทั้งหมด / ยืม / พร้อม)</th>
+                    <th>สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody id="status-breakdown-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ===================================================================
+             SCREEN 5: บันทึกการยืมหนังสือ (BORROW BOOK - WIREFRAME SCREEN 5)
+             =================================================================== -->
+        <section id="view-borrow" class="screen-view">
+          
+          <form id="form-saas-borrow" novalidate class="mobile-flow-form">
+            
+            <!-- Step 1: ค้นหาสมาชิก (Exact Wireframe Screen 5) -->
+            <div class="form-section-card">
+              <label class="form-section-label">ค้นหาสมาชิก</label>
+              <div class="search-input-field form-search-field">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="borrow-member-search-input" placeholder="พิมพ์ชื่อ หรือรหัสสมาชิก..." autocomplete="off">
+              </div>
+
+              <!-- Selected Member Preview Card (Wireframe Screen 5) -->
+              <div class="selected-entity-card" id="borrow-member-preview-card">
+                <div class="entity-avatar-box">
+                  <i data-lucide="user"></i>
+                </div>
+                <div class="entity-info-col">
+                  <div class="entity-main-name" id="borrow-prev-member-name">นายสมศักดิ์ รักเรียน</div>
+                  <div class="entity-sub-code" id="borrow-prev-member-id">รหัสสมาชิก: M-001</div>
+                </div>
+                <button type="button" class="btn-clear-selection" id="btn-clear-borrow-member" title="เปลี่ยนสมาชิก">
+                  <i data-lucide="edit-3"></i>
+                </button>
+              </div>
+
+              <!-- Hidden native select for validation & state -->
+              <select id="borrow-member-select" style="display: none;" required></select>
+            </div>
+
+            <!-- Step 2: ค้นหาหนังสือที่ต้องการยืม (Exact Wireframe Screen 5) -->
+            <div class="form-section-card">
+              <label class="form-section-label">ค้นหาหนังสือที่ต้องการยืม</label>
+              <div class="search-input-field form-search-field">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="borrow-book-search-input" placeholder="พิมพ์ชื่อหนังสือ..." autocomplete="off">
+              </div>
+
+              <!-- Selected Book Preview Card (Wireframe Screen 5) -->
+              <div class="selected-entity-card" id="borrow-book-preview-card">
+                <div class="entity-avatar-box entity-book-icon">
+                  <i data-lucide="book-open"></i>
+                </div>
+                <div class="entity-info-col">
+                  <div class="entity-main-name" id="borrow-prev-book-title">คู่มือการพัฒนาเว็บแอป</div>
+                  <div class="entity-sub-stock text-green" id="borrow-prev-book-stock">คงเหลือพร้อมยืม: 3 เล่ม</div>
+                </div>
+                <button type="button" class="btn-clear-selection" id="btn-clear-borrow-book" title="เปลี่ยนหนังสือ">
+                  <i data-lucide="edit-3"></i>
+                </button>
+              </div>
+
+              <!-- Real-time Stock Notice -->
+              <div id="borrow-stock-feedback" style="display: none; margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12.5px;"></div>
+
+              <!-- Hidden native select for validation & state -->
+              <select id="borrow-book-select" style="display: none;" required></select>
+            </div>
+
+            <!-- Step 3: กำหนดวันยืม - คืน (Exact Wireframe Screen 5) -->
+            <div class="form-section-card">
+              <label class="form-section-label">กำหนดวันยืม - คืน</label>
+              <div class="dates-side-by-side-grid">
+                <div class="date-field-col">
+                  <span class="date-input-sublabel">วันที่ยืม</span>
+                  <div class="date-input-wrapper">
+                    <i data-lucide="calendar" class="date-icon"></i>
+                    <input type="date" id="borrow-date-input" required>
+                  </div>
+                </div>
+                <div class="date-field-col">
+                  <span class="date-input-sublabel">กำหนดคืน</span>
+                  <div class="date-input-wrapper">
+                    <i data-lucide="calendar" class="date-icon"></i>
+                    <input type="date" id="borrow-due-date-input" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fixed Bottom Actions Bar (Exact Wireframe Screen 5) -->
+            <div class="form-bottom-actions-bar">
+              <button type="button" class="btn btn-cancel-light" onclick="App.goBack()">ยกเลิก</button>
+              <button type="submit" class="btn btn-primary-gradient" id="btn-submit-borrow">บันทึกการยืม</button>
+            </div>
+
+          </form>
+
+        </section>
+
+
+        <!-- ===================================================================
+             SCREEN 6: บันทึกการคืนหนังสือ (RETURN BOOK - WIREFRAME SCREEN 6)
+             =================================================================== -->
+        <section id="view-return" class="screen-view">
+          
+          <form id="form-saas-return" novalidate class="mobile-flow-form">
+            
+            <!-- Step 1: ค้นหาสมาชิก (Exact Wireframe Screen 6) -->
+            <div class="form-section-card">
+              <label class="form-section-label">ค้นหาสมาชิก</label>
+              <div class="search-input-field form-search-field">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="return-member-search-input" placeholder="พิมพ์ชื่อ หรือรหัสสมาชิก..." autocomplete="off">
+              </div>
+
+              <!-- Selected Member Preview Card (Wireframe Screen 6) -->
+              <div class="selected-entity-card" id="return-member-preview-card">
+                <div class="entity-avatar-box">
+                  <i data-lucide="user"></i>
+                </div>
+                <div class="entity-info-col">
+                  <div class="entity-main-name" id="return-prev-member-name">นายสมศักดิ์ รักเรียน</div>
+                  <div class="entity-sub-code" id="return-prev-member-id">รหัสสมาชิก: M-001</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: หนังสือที่ยืมอยู่ (Selectable Card with Checkbox - Screen 6) -->
+            <div class="form-section-card">
+              <label class="form-section-label">หนังสือที่ยืมอยู่</label>
+              <div class="borrowed-items-select-list" id="return-borrowed-items-list">
+                <!-- Dynamically populated borrowed items checklist -->
+              </div>
+            </div>
+
+            <!-- Step 3: วันที่คืน (Exact Wireframe Screen 6) -->
+            <div class="form-section-card">
+              <label class="form-section-label">วันที่คืน</label>
+              <div class="date-input-wrapper" style="max-width: 260px;">
+                <i data-lucide="calendar" class="date-icon"></i>
+                <input type="date" id="return-date-input" required>
+              </div>
+            </div>
+
+            <!-- Fixed Bottom Actions Bar (Exact Wireframe Screen 6) -->
+            <div class="form-bottom-actions-bar">
+              <button type="button" class="btn btn-cancel-light" onclick="App.goBack()">ยกเลิก</button>
+              <button type="submit" class="btn btn-success-gradient" id="btn-submit-return">บันทึกการคืน</button>
+            </div>
+
+          </form>
+
+          <!-- Desktop Return Table (Full view for large displays) -->
+          <div class="dashboard-panel-box desktop-only-block" style="margin-top: 24px;">
+            <div class="panel-header-title">
+              <h2 class="panel-main-text">ตารางรายการค้างส่งทั้งหมด</h2>
+            </div>
+            <div class="data-table-card">
+              <table class="library-data-table">
+                <thead>
+                  <tr>
+                    <th>รหัสรายการ</th>
+                    <th>ชื่อหนังสือ</th>
+                    <th>ผู้ยืม</th>
+                    <th>วันที่ยืม</th>
+                    <th>กำหนดส่งคืน</th>
+                    <th>สถานะ</th>
+                    <th style="text-align: center;">จัดการรับคืน</th>
+                  </tr>
+                </thead>
+                <tbody id="return-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ===================================================================
+             SCREEN 7: ประวัติการยืม-คืน (HISTORY - WIREFRAME SCREEN 7)
+             =================================================================== -->
+        <section id="view-history" class="screen-view">
+          
+          <!-- Filter Drawer / Bar (Collapsible on mobile or active via topbar button) -->
+          <div class="action-toolbar-box" id="history-filter-bar">
+            <div class="toolbar-left-flex">
+              <div class="search-input-field">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="history-search-input" placeholder="ค้นหาชื่อหนังสือ หรือชื่อสมาชิก...">
+              </div>
+              <select id="history-status-select" class="select-filter-menu">
+                <option value="all">สถานะทั้งหมด</option>
+                <option value="returned">คืนแล้ว</option>
+                <option value="borrowed">ยังไม่คืน</option>
+                <option value="overdue">เกินกำหนดส่ง</option>
+              </select>
+            </div>
+            <div style="font-size: 13px; color: var(--color-text-muted);" id="history-record-count">
+              รวม 4 รายการ
+            </div>
+          </div>
+
+          <!-- Mobile Transaction Cards List (Exact Wireframe Screen 7) -->
+          <div class="history-cards-flow" id="history-mobile-cards-container">
+            <!-- Dynamically populated: Title + Member (ID) + Date Range + Status Pill -->
+          </div>
+
+          <!-- Desktop Data Table -->
+          <div class="data-table-card desktop-only-block">
+            <table class="library-data-table">
+              <thead>
+                <tr>
+                  <th>รหัสทำรายการ</th>
+                  <th>ชื่อหนังสือ</th>
+                  <th>ผู้ยืม</th>
+                  <th>วันที่ยืม</th>
+                  <th>กำหนดส่ง</th>
+                  <th>วันที่คืนจริง</th>
+                  <th>สถานะ</th>
+                  <th>หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+
+        <!-- ===================================================================
+             SCREEN 1: เข้าสู่ระบบผู้ดูแล (LOGIN - WIREFRAME SCREEN 1)
+             =================================================================== -->
+        <section id="view-login" class="screen-view">
+          
+          <div class="login-screen-wrapper">
+            <div class="login-center-card">
+              
+              <!-- Gradient App Icon Squircle (Exact Wireframe Screen 1) -->
+              <div class="login-app-icon-box">
+                <i data-lucide="book-open"></i>
+              </div>
+
+              <!-- Title & Subtitle -->
+              <h2 class="login-title-text">เข้าสู่ระบบผู้ดูแล</h2>
+              <p class="login-sub-text">ห้องสมุดขนาดเล็ก (Small Library)</p>
+
+              <!-- Login Form -->
+              <form id="form-login-saas" novalidate>
+                
+                <!-- Field 1: ชื่อผู้ใช้ -->
+                <div class="login-form-group">
+                  <label for="login-username" class="login-input-label">ชื่อผู้ใช้</label>
+                  <div class="login-input-wrapper">
+                    <i data-lucide="user" class="login-field-icon"></i>
+                    <input type="text" id="login-username" class="login-input-field" placeholder="admin" value="admin" autocomplete="username" required>
+                  </div>
+                </div>
+
+                <!-- Field 2: รหัสผ่าน -->
+                <div class="login-form-group">
+                  <label for="login-password" class="login-input-label">รหัสผ่าน</label>
+                  <div class="login-input-wrapper">
+                    <i data-lucide="lock" class="login-field-icon"></i>
+                    <input type="password" id="login-password" class="login-input-field" placeholder="••••••••" value="admin123" autocomplete="current-password" required>
+                    <button type="button" id="btn-toggle-eye" class="btn-toggle-password-eye" aria-label="แสดงรหัสผ่าน">
+                      <i data-lucide="eye"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-login-gradient">
+                  เข้าสู่ระบบ
+                </button>
+
+                <!-- Forgot Password Link -->
+                <a href="#forgot" class="login-forgot-link" id="link-forgot-password">
+                  ลืมรหัสผ่าน?
+                </a>
+
+              </form>
+
+              <!-- Mock State Notice -->
+              <div class="mock-state-disclaimer">
+                <div style="font-weight: 600; margin-bottom: 2px;">บัญชีทดสอบ: admin / admin123</div>
+                <span>จำลองบน Client State ยังไม่มี Backend หรือ Database จริง</span>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ===================================================================
+             VIEW 8: ภาพรวมระบบ (DESKTOP SAAS DASHBOARD)
+             =================================================================== -->
+        <section id="view-dashboard" class="screen-view">
+          
+          <!-- 4 KPI Cards Grid (Mobile 2x2 / Desktop 4x1) -->
+          <div class="kpi-cards-grid">
+            <!-- 1. หนังสือทั้งหมด -->
+            <div class="kpi-stat-card card-blue">
+              <div class="kpi-card-header">
+                <span class="kpi-metric-label">หนังสือทั้งหมด</span>
+                <div class="kpi-icon-badge">
+                  <i data-lucide="book"></i>
+                </div>
+              </div>
+              <div class="kpi-metric-number" id="dash-kpi-total-books">7 เล่ม</div>
+            </div>
+
+            <!-- 2. พร้อมให้ยืม -->
+            <div class="kpi-stat-card card-green">
+              <div class="kpi-card-header">
+                <span class="kpi-metric-label">พร้อมให้ยืม</span>
+                <div class="kpi-icon-badge">
+                  <i data-lucide="check-circle-2"></i>
+                </div>
+              </div>
+              <div class="kpi-metric-number" id="dash-kpi-ready-books" style="color: var(--color-success);">3 เล่ม</div>
+            </div>
+
+            <!-- 3. กำลังถูกยืม -->
+            <div class="kpi-stat-card card-red">
+              <div class="kpi-card-header">
+                <span class="kpi-metric-label">กำลังถูกยืม</span>
+                <div class="kpi-icon-badge">
+                  <i data-lucide="clock"></i>
+                </div>
+              </div>
+              <div class="kpi-metric-number" id="dash-kpi-borrowed-books" style="color: var(--color-danger);">4 เล่ม</div>
+            </div>
+
+            <!-- 4. รายการสะสม -->
+            <div class="kpi-stat-card card-amber">
+              <div class="kpi-card-header">
+                <span class="kpi-metric-label">รายการยืมสะสม</span>
+                <div class="kpi-icon-badge">
+                  <i data-lucide="file-text"></i>
+                </div>
+              </div>
+              <div class="kpi-metric-number" id="dash-kpi-total-trx">4 ครั้ง</div>
+            </div>
+          </div>
+
+          <!-- Charts & Ratio Analytics Grid -->
+          <div class="dashboard-grid-two">
+            <!-- Left: กราฟแท่งสถิติตามหมวดหมู่ -->
+            <div class="dashboard-panel-box">
+              <div class="panel-header-title">
+                <div>
+                  <h2 class="panel-main-text">
+                    <i data-lucide="bar-chart-3" style="color: var(--color-royal-blue);"></i>
+                    สถิติสถานะหนังสือตามหมวดหมู่
+                  </h2>
+                  <div class="panel-sub-text">เปรียบเทียบสัดส่วนพร้อมยืม (ฟ้า) และกำลังถูกยืม (แดง)</div>
+                </div>
+              </div>
+              <div class="chart-container-box" id="dashboard-chart-box">
+                <!-- Dynamically rendered -->
+              </div>
+              <div class="chart-legend-row" style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 14px; font-size: 11.5px; color: var(--color-text-muted);">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="width: 10px; height: 10px; background: var(--grad-accent); border-radius: 2px;"></span>
+                  พร้อมให้ยืม (Available)
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="width: 10px; height: 10px; background: var(--grad-btn-danger); border-radius: 2px;"></span>
+                  กำลังถูกยืม (Borrowed)
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: วิดเจ็ตสัดส่วนหนังสือในคลัง -->
+            <div class="dashboard-panel-box">
+              <div class="panel-header-title">
+                <div>
+                  <h2 class="panel-main-text">
+                    <i data-lucide="pie-chart" style="color: var(--color-royal-blue);"></i>
+                    สัดส่วนทรัพยากรห้องสมุด
+                  </h2>
+                  <div class="panel-sub-text">อัตราการหมุนเวียนในคลังหนังสือ</div>
+                </div>
+              </div>
+              
+              <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-top: 6px;">
+                <span>สัดส่วนในคลัง</span>
+                <span id="dash-ratio-copies-label">7 เล่ม</span>
+              </div>
+              <div class="ratio-progress-track">
+                <div class="ratio-fill-green" id="dash-ratio-green-bar" style="width: 43%;" title="พร้อมให้ยืม"></div>
+                <div class="ratio-fill-red" id="dash-ratio-red-bar" style="width: 57%;" title="ถูกยืม"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--color-text-muted); margin-bottom: 16px;">
+                <span>พร้อมยืม: <strong id="dash-ratio-ready-num" style="color: var(--color-success);">3</strong> เล่ม (43%)</span>
+                <span>ถูกยืม: <strong id="dash-ratio-borrowed-num" style="color: var(--color-danger);">4</strong> เล่ม (57%)</span>
+              </div>
+
+              <div style="padding: 12px; background: var(--color-ice-blue); border-radius: var(--radius-sm); font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; border: 1px dashed var(--color-border);">
+                สถานะปัจจุบัน: มีหนังสือพร้อมให้บริการ 3 เล่ม และกำลังถูกยืม 4 เล่ม ระบบทำงานได้อย่างสมดุล
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Split Grid -->
+          <div class="dashboard-grid-two">
+            <!-- Left: รายการยืมล่าสุด -->
+            <div class="dashboard-panel-box">
+              <div class="panel-header-title">
+                <h2 class="panel-main-text">
+                  <i data-lucide="arrow-up-right" style="color: var(--color-royal-blue);"></i>
+                  รายการยืมล่าสุด
+                </h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.switchView('return')">ดูทั้งหมด</button>
+              </div>
+              <div class="data-table-card">
+                <table class="library-data-table">
+                  <thead>
+                    <tr>
+                      <th>ชื่อหนังสือ</th>
+                      <th>ผู้ยืม</th>
+                      <th>กำหนดส่ง</th>
+                      <th>สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-recent-borrows-tbody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: รายการคืนและรายการค้างส่ง -->
+            <div class="dashboard-panel-box">
+              <div class="panel-header-title">
+                <h2 class="panel-main-text">
+                  <i data-lucide="arrow-down-left" style="color: var(--color-success);"></i>
+                  รายการคืนและค้างส่ง
+                </h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.switchView('history')">ดูประวัติ</button>
+              </div>
+              <div class="data-table-card">
+                <table class="library-data-table">
+                  <thead>
+                    <tr>
+                      <th>ชื่อหนังสือ</th>
+                      <th>ผู้ยืม</th>
+                      <th>สถานะ</th>
+                      <th>จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-recent-returns-tbody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- Floating Action Button (FAB) + for Manage Books -->
+      <button type="button" class="btn-fab-add" id="btn-fab-add-book" aria-label="เพิ่มหนังสือใหม่" title="เพิ่มหนังสือใหม่" style="display: none;">
+        <i data-lucide="plus"></i>
+      </button>
+
+    </div> <!-- End .app-content-wrapper -->
+
+    <!-- =====================================================================
+         3. MOBILE BOTTOM NAVIGATION BAR (Exact Wireframe Screen 3)
+         ===================================================================== -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+      <!-- Tab 1: หน้าแรก (Home) -->
+      <button type="button" class="bottom-nav-tab active" data-view="search" id="tab-nav-home">
+        <div class="tab-icon-box">
+          <i data-lucide="home"></i>
+        </div>
+        <span class="tab-label-text">หน้าแรก</span>
+      </button>
+
+      <!-- Tab 2: ยืม-คืน (Borrow/Return) -->
+      <button type="button" class="bottom-nav-tab" data-view="borrow" id="tab-nav-borrow">
+        <div class="tab-icon-box">
+          <i data-lucide="arrow-left-right"></i>
+        </div>
+        <span class="tab-label-text">ยืม-คืน</span>
+      </button>
+
+      <!-- Tab 3: เข้าสู่ระบบ / โปรไฟล์ (Auth) -->
+      <button type="button" class="bottom-nav-tab" data-view="login" id="tab-nav-auth">
+        <div class="tab-icon-box">
+          <i data-lucide="user"></i>
+        </div>
+        <span class="tab-label-text" id="tab-auth-label">เข้าสู่ระบบ</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         4. SLIDE-OUT PROFILE & QUICK SETTINGS DRAWER
+         ===================================================================== -->
+    <aside class="profile-drawer" id="profile-drawer">
+      <div class="drawer-head-box">
+        <h3 style="font-size: 15px; font-weight: 700; color: var(--color-deep-navy);">ข้อมูลและตั้งค่า</h3>
+        <button type="button" class="btn-sidebar-close" id="btn-close-profile-drawer" style="color: var(--color-text-main); display: flex;" aria-label="ปิด">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="drawer-body-box">
+        <!-- User Info Badge -->
+        <div style="text-align: center; padding: 16px 0; border-bottom: 1px solid var(--color-border);">
+          <div class="user-avatar-initial" id="drawer-avatar-thumb" style="width: 52px; height: 52px; font-size: 20px; margin: 0 auto 10px;">A</div>
+          <div style="font-size: 15px; font-weight: 700; color: var(--color-deep-navy);" id="drawer-user-name">ผู้ดูแลระบบ (Admin)</div>
+          <div style="font-size: 12px; color: var(--color-text-muted);" id="drawer-user-role">สิทธิ์การจัดการเต็มรูปแบบ</div>
+        </div>
+
+        <!-- Quick Switch Role -->
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 6px;">สลับมุมมองบทบาท</label>
+          <button type="button" class="btn btn-secondary btn-full btn-sm" id="drawer-btn-toggle-role">
+            <i data-lucide="repeat"></i>
+            <span id="drawer-toggle-role-text">สลับเป็นสมาชิกทั่วไป</span>
+          </button>
+        </div>
+
+        <!-- Reset Mock Data -->
+        <div>
+          <label style="font-size: 12px; font-weight: 600; color: var(--color-text-muted); display: block; margin-bottom: 6px;">จัดการข้อมูลทดสอบ</label>
+          <button type="button" class="btn btn-secondary btn-full btn-sm" id="drawer-btn-reset-mock">
+            <i data-lucide="refresh-cw"></i>
+            รีเซ็ตข้อมูลจำลอง
+          </button>
+        </div>
+
+        <!-- Auth Action -->
+        <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--color-border);">
+          <button type="button" class="btn btn-danger-outline btn-full btn-sm" id="drawer-btn-auth">
+            <i data-lucide="log-out"></i>
+            <span id="drawer-auth-text">ออกจากระบบ</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </div> <!-- End .app-layout -->
+
+
+  <!-- =======================================================================
+       MODAL 1: เพิ่ม / แก้ไขหนังสือ
+       ======================================================================= -->
+  <div class="modal-overlay-backdrop" id="modal-book-crud">
+    <div class="modal-panel-container">
+      <div class="modal-top-bar">
+        <h3 style="font-size: 15px; font-weight: 700;" id="modal-crud-title">เพิ่มหนังสือใหม่</h3>
+        <button type="button" class="btn-modal-close-icon" id="btn-close-crud-modal">&times;</button>
+      </div>
+      <form id="form-crud-book-saas" novalidate>
+        <input type="hidden" id="crud-book-id" value="">
+        <div class="modal-inner-content">
+          <div style="margin-bottom: 12px;">
+            <label style="font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 4px;">ชื่อหนังสือ *</label>
+            <input type="text" id="crud-title" class="select-filter-menu" style="width: 100%;" placeholder="เช่น คู่มือการพัฒนาเว็บแอป" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <label style="font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 4px;">ชื่อผู้แต่ง *</label>
+              <input type="text" id="crud-author" class="select-filter-menu" style="width: 100%;" placeholder="เช่น สมชาย ใจดี" required>
+            </div>
+            <div>
+              <label style="font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 4px;">หมวดหมู่ *</label>
+              <select id="crud-category" class="select-filter-menu" style="width: 100%;" required></select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <label style="font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 4px;">จำนวนทั้งหมด (เล่ม) *</label>
+              <input type="number" id="crud-total" class="select-filter-menu" style="width: 100%;" min="1" placeholder="5" required>
+            </div>
+            <div>
+              <label style="font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 4px;">ตำแหน่งจัดเก็บ</label>
+              <input type="text" id="crud-location" class="select-filter-menu" style="width: 100%;" placeholder="ชั้น 2 ตู้ A-01">
+            </div>
+          </div>
+        </div>
+        <div class="modal-bottom-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-crud">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i data-lucide="save"></i>
+            บันทึกข้อมูล
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- =======================================================================
+       MODAL 2: รายละเอียดหนังสือ
+       ======================================================================= -->
+  <div class="modal-overlay-backdrop" id="modal-book-detail">
+    <div class="modal-panel-container">
+      <div class="modal-top-bar">
+        <h3 style="font-size: 15px; font-weight: 700;">รายละเอียดหนังสือ</h3>
+        <button type="button" class="btn-modal-close-icon" id="btn-close-detail-modal">&times;</button>
+      </div>
+      <div class="modal-inner-content" id="modal-detail-content">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-detail-btn">ปิด</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-detail-borrow-action">
+          <i data-lucide="book-plus"></i>
+          ไปที่หน้ายืมหนังสือ
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =======================================================================
+       MODAL 3: ยืนยันการลบ
+       ======================================================================= -->
+  <div class="modal-overlay-backdrop" id="modal-delete-confirm">
+    <div class="modal-panel-container" style="max-width: 360px;">
+      <div class="modal-top-bar" style="background: var(--grad-btn-danger);">
+        <h3 style="font-size: 15px; font-weight: 700;">ยืนยันการลบหนังสือ</h3>
+        <button type="button" class="btn-modal-close-icon" id="btn-close-delete-modal">&times;</button>
+      </div>
+      <div class="modal-inner-content">
+        <p id="delete-prompt-msg" style="font-size: 13.5px;"></p>
+        <div id="delete-error-msg" style="display: none; margin-top: 10px; color: var(--color-danger); font-size: 12px;"></div>
+      </div>
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-delete">ยกเลิก</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" id="btn-confirm-delete">ลบข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =======================================================================
+       MODAL 4: การแจ้งเตือน (Notifications Popover)
+       ======================================================================= -->
+  <div class="modal-overlay-backdrop" id="modal-notifications">
+    <div class="modal-panel-container" style="max-width: 380px;">
+      <div class="modal-top-bar">
+        <h3 style="font-size: 15px; font-weight: 700;">การแจ้งเตือนระบบ</h3>
+        <button type="button" class="btn-modal-close-icon" id="btn-close-notif-modal">&times;</button>
+      </div>
+      <div class="modal-inner-content" style="padding: 12px;">
+        <div style="padding: 10px; border-bottom: 1px solid var(--color-border); display: flex; gap: 10px;">
+          <div style="color: var(--color-danger);"><i data-lucide="alert-circle"></i></div>
+          <div style="font-size: 12.5px;">
+            <strong>มีหนังสือเกินกำหนดส่ง 1 รายการ</strong>
+            <div style="color: var(--color-text-muted); font-size: 11px;">ประวัติศาสตร์โลกฉบับย่อ (พิมพ์ชนก มีสุข)</div>
+          </div>
+        </div>
+        <div style="padding: 10px; display: flex; gap: 10px;">
+          <div style="color: var(--color-royal-blue);"><i data-lucide="info"></i></div>
+          <div style="font-size: 12.5px;">
+            <strong>ระบบจัดการห้องสมุดพร้อมใช้งาน</strong>
+            <div style="color: var(--color-text-muted); font-size: 11px;">โหมดจำลอง Client State (Lucide Icons + Mobile First)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Toast Alerts Stack -->
+  <div class="toast-stack-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
